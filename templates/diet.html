@@ -1,0 +1,320 @@
+{% extends "base.html" %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/diet.css') }}">
+<form id="profileForm" class="bg-white rounded-xl shadow p-6 w-full max-w-6xl mx-auto"> 
+<div class="container"> 
+  <h1>Food & Diet</h1>
+  <p class="mb-6">Personalized nutrition guidance based on your Ayurvedic constitution for optimal health</p>
+
+  <!-- Dosha Selection -->
+  <div class="grid-3 mb-6" id="dosha-selection"></div>
+
+  <div class="flex gap-4">
+    <!-- Main Content -->
+    <div style="flex:2;">
+      <div class="card mb-6">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <h2 id="diet-plan-name"></h2>
+            <p id="diet-plan-desc" style="color:#4a5568;"></p>
+          </div>
+          <button class="btn" id="download-btn">Download</button>
+        </div>
+
+        <div class="tabs" id="diet-tabs">
+          <div class="tabs-header">
+            <div class="tab-trigger active" data-tab="principles">Principles</div>
+            <div class="tab-trigger" data-tab="include">Include</div>
+            <div class="tab-trigger" data-tab="avoid">Avoid</div>
+            <div class="tab-trigger" data-tab="meals">Meal Plan</div>
+          </div>
+          <div class="tab-content" id="tab-content"></div>
+        </div>
+      </div>
+
+      <!-- Search & Filter moved here -->
+      
+
+      <!-- Recipes Section -->
+      
+    </div>
+
+    <!-- Sidebar -->
+    <div style="flex:1; min-width:280px;">
+      <div class="sidebar-section">
+        <h3>Eating Guidelines</h3>
+        <div style="margin-top:1rem;">
+          <div style="background:#ebf8ff; padding:0.5rem; border-radius:5px; margin-bottom:0.5rem;">
+            <strong style="color:#2c5282;">When to Eat</strong>
+            <p style="color:#2b6cb0; margin:0;">Largest meal at midday when digestion is strongest</p>
+          </div>
+          <div style="background:#fefcbf; padding:0.5rem; border-radius:5px; margin-bottom:0.5rem;">
+            <strong style="color:#975a16;">How to Eat</strong>
+            <p style="color:#b7791f; margin:0;">Eat mindfully, chew well, avoid distractions</p>
+          </div>
+          <div style="background:#f0fff4; padding:0.5rem; border-radius:5px;">
+            <strong style="color:#2f855a;">Food Combining</strong>
+            <p style="color:#38a169; margin:0;">Avoid incompatible food combinations</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <h3>Seasonal Eating</h3>
+        <div style="margin-top:1rem;">
+          <div><strong>Spring</strong><p style="color:#4a5568;">Light, detoxifying foods</p></div>
+          <div><strong>Summer</strong><p style="color:#4a5568;">Cool, hydrating foods</p></div>
+          <div><strong>Winter</strong><p style="color:#4a5568;">Warm, nourishing foods</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recipe Detail Modal -->
+ 
+
+</div>
+{% endblock %}
+ {% block scripts %}
+<script>
+  const dietPlans = {
+    vata: {
+      name: "Vata Diet Plan",
+      description: "Grounding, warming, and nourishing foods to balance Vata",
+      color: "blue",
+      principles: [
+        "Eat warm, cooked foods",
+        "Regular meal times",
+        "Sweet, sour, and salty tastes",
+        "Avoid cold, raw, and dry foods",
+        "Use healthy oils and ghee",
+      ],
+      foods: {
+        include: [
+          "Cooked grains (rice, oats, quinoa)",
+          "Root vegetables (sweet potato, carrots)",
+          "Warm milk and dairy",
+          "Nuts and seeds (soaked)",
+          "Warm spices (ginger, cinnamon)",
+          "Seasonal fruits (bananas, dates)",
+          "Healthy oils (sesame, ghee)",
+        ],
+        avoid: [
+          "Cold drinks and ice",
+          "Raw vegetables in excess",
+          "Dry crackers and chips",
+          "Caffeine in excess",
+          "Beans (except mung)",
+          "Bitter and astringent foods",
+        ],
+      },
+      mealPlan: {
+        breakfast: ["Warm oatmeal with dates and nuts", "Herbal tea with ginger", "Cooked fruits"],
+        lunch: ["Rice with vegetables", "Dal (lentil soup)", "Ghee and warm spices"],
+        dinner: ["Soup with vegetables", "Warm milk with turmeric", "Light, easy to digest"],
+      },
+    },
+    pitta: {
+      name: "Pitta Diet Plan",
+      description: "Cooling, calming foods to balance Pitta's fire energy",
+      color: "red",
+      principles: [
+        "Eat cooling, fresh foods",
+        "Sweet, bitter, and astringent tastes",
+        "Avoid spicy, oily, and acidic foods",
+        "Moderate portions",
+        "Cool or room temperature drinks",
+      ],
+      foods: {
+        include: [
+          "Fresh fruits (melons, grapes, coconut)",
+          "Leafy greens and vegetables",
+          "Cooling grains (rice, barley)",
+          "Fresh dairy (milk, ghee)",
+          "Cooling spices (coriander, fennel)",
+          "Coconut water",
+          "Sweet and juicy foods",
+        ],
+        avoid: [
+          "Spicy foods and hot peppers",
+          "Sour fruits (citrus in excess)",
+          "Fried and oily foods",
+          "Alcohol and caffeine",
+          "Salty and processed foods",
+          "Heating spices (chili, garlic)",
+        ],
+      },
+      mealPlan: {
+        breakfast: ["Fresh fruit salad", "Coconut water", "Cool cereals with milk"],
+        lunch: ["Rice with vegetables", "Fresh salads", "Cooling herbs and spices"],
+        dinner: ["Light vegetables", "Herbal teas", "Avoid late heavy meals"],
+      },
+    },
+    kapha: {
+      name: "Kapha Diet Plan",
+      description: "Light, warming, and stimulating foods to balance Kapha",
+      color: "green",
+      principles: [
+        "Eat light, warm foods",
+        "Pungent, bitter, and astringent tastes",
+        "Avoid heavy, oily, and sweet foods",
+        "Smaller portions",
+        "Stimulating spices",
+      ],
+      foods: {
+        include: [
+          "Light grains (quinoa, millet, barley)",
+          "Leafy greens and vegetables",
+          "Legumes and beans",
+          "Warming spices (ginger, turmeric)",
+          "Honey (in moderation)",
+          "Herbal teas",
+          "Light, cooked foods",
+        ],
+        avoid: [
+          "Heavy, oily foods",
+          "Dairy in excess",
+          "Sweet and sugary foods",
+          "Cold drinks and ice cream",
+          "Processed foods",
+          "Excessive salt",
+        ],
+      },
+      mealPlan: {
+        breakfast: ["Herbal tea with spices", "Light fruits", "Avoid heavy breakfast"],
+        lunch: ["Vegetables with spices", "Light grains", "Largest meal of day"],
+        dinner: ["Light soup", "Herbal tea", "Early and light dinner"],
+      },
+    },
+  };
+
+  const doshaCards = [
+    {
+      dosha: "vata",
+      name: "Vata",
+      description: "Air and ether elements, qualities: dry, light, cold, rough",
+      icon: "🌬️",
+      colorClass: "text-blue",
+      bgColor: "#ebf8ff",
+    },
+    {
+      dosha: "pitta",
+      name: "Pitta",
+      description: "Fire and water elements, qualities: hot, sharp, oily, intense",
+      icon: "🔥",
+      colorClass: "text-red",
+      bgColor: "#fee2e2",
+    },
+    {
+      dosha: "kapha",
+      name: "Kapha",
+      description: "Earth and water elements, qualities: heavy, slow, cool, oily",
+      icon: "🌊",
+      colorClass: "text-green",
+      bgColor: "#d1fae5",
+    },
+  ];
+
+  let selectedDosha = "vata";
+  let activeTab = "principles";
+
+  const doshaSelectionEl = document.getElementById("dosha-selection");
+  const dietPlanNameEl = document.getElementById("diet-plan-name");
+  const dietPlanDescEl = document.getElementById("diet-plan-desc");
+  const dietTabsHeaderEl = document.querySelector("#diet-tabs .tabs-header");
+  const tabContentEl = document.getElementById("tab-content");
+  const downloadBtn = document.getElementById("download-btn");
+
+  function renderDoshaSelection() {
+    doshaSelectionEl.innerHTML = "";
+    doshaCards.forEach(({ dosha, name, description, icon, colorClass, bgColor }) => {
+      const card = document.createElement("div");
+      card.className = "card cursor-pointer";
+      card.style.backgroundColor = bgColor;
+      card.style.border = selectedDosha === dosha ? `2px solid #38a169` : "2px solid transparent";
+      card.style.padding = "1rem";
+      card.style.textAlign = "center";
+
+      card.innerHTML = `
+        <div style="font-size:2.5rem;">${icon}</div>
+        <h3 class="${colorClass}">${name}</h3>
+        <p>${description}</p>
+      `;
+
+      card.onclick = () => {
+        selectedDosha = dosha;
+        activeTab = "principles";
+        renderDoshaSelection();
+        renderDietPlan();
+      };
+
+      doshaSelectionEl.appendChild(card);
+    });
+  }
+
+  function renderDietPlan() {
+    const plan = dietPlans[selectedDosha];
+
+    dietPlanNameEl.textContent = plan.name;
+    dietPlanDescEl.textContent = plan.description;
+
+    [...dietTabsHeaderEl.children].forEach(tab => {
+      tab.classList.toggle("active", tab.dataset.tab === activeTab);
+    });
+
+    let contentHtml = "";
+    switch(activeTab) {
+      case "principles":
+        contentHtml = "<ul>" + plan.principles.map(p => `<li>${p}</li>`).join("") + "</ul>";
+        break;
+      case "include":
+        contentHtml = "<ul>" + plan.foods.include.map(f => `<li>${f}</li>`).join("") + "</ul>";
+        break;
+      case "avoid":
+        contentHtml = "<ul>" + plan.foods.avoid.map(f => `<li>${f}</li>`).join("") + "</ul>";
+        break;
+      case "meals":
+        contentHtml = `
+          <h4>Breakfast</h4>
+          <ul>${plan.mealPlan.breakfast.map(m => `<li>${m}</li>`).join("")}</ul>
+          <h4>Lunch</h4>
+          <ul>${plan.mealPlan.lunch.map(m => `<li>${m}</li>`).join("")}</ul>
+          <h4>Dinner</h4>
+          <ul>${plan.mealPlan.dinner.map(m => `<li>${m}</li>`).join("")}</ul>
+        `;
+        break;
+    }
+    tabContentEl.innerHTML = contentHtml;
+  }
+
+  dietTabsHeaderEl.addEventListener("click", e => {
+    if(e.target.classList.contains("tab-trigger")) {
+      activeTab = e.target.dataset.tab;
+      renderDietPlan();
+    }
+  });
+
+  downloadBtn.addEventListener("click", () => {
+    const plan = dietPlans[selectedDosha];
+
+    let text = `${plan.name}\n${plan.description}\n\nPrinciples:\n`;
+    plan.principles.forEach(p => text += `- ${p}\n`);
+
+    const blob = new Blob([text], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "diet_plan.txt";
+    a.click();
+  });
+
+  function init() {
+    renderDoshaSelection();
+    renderDietPlan();
+  }
+
+  init();
+</script>
+{% endblock %}

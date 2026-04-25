@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>AyurVeda App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+
+  <style>
+    .header-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 40px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: bold;
+      font-size: 20px;
+      color: #15803d;
+    }
+
+    .auth-section {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .lang-btn {
+      background: #f0fdf4;
+      border: 1px solid #15803d;
+      color: #15803d;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .lang-btn:hover {
+      background: #15803d;
+      color: white;
+    }
+
+    /* ===== HIDE GOOGLE TRANSLATE BAR ===== */
+    .goog-te-banner-frame,
+    .goog-te-banner-frame.skiptranslate {
+      display: none !important;
+      height: 0 !important;
+      visibility: hidden !important;
+    }
+
+    #google_translate_element {
+      display: none !important;
+    }
+
+    #goog-gt-tt,
+    .goog-te-balloon-frame,
+    .goog-tooltip,
+    .goog-tooltip-content {
+      display: none !important;
+    }
+
+    .goog-text-highlight {
+      background: none !important;
+      box-shadow: none !important;
+    }
+
+    body {
+      top: 0 !important;
+      margin-top: 0 !important;
+      position: static !important;
+    }
+
+    .VIpgJd-ZVi9od-aZ2wEe-wOHMyf {
+      display: none !important;
+    }
+    /* ====================================== */
+  </style>
+
+  <script>
+    // MutationObserver - hides Google bar the moment it is injected
+    var _observer = new MutationObserver(function(mutations) {
+      mutations.forEach(function(mutation) {
+        mutation.addedNodes.forEach(function(node) {
+          if (node.nodeType !== 1) return;
+          if (node.tagName === 'IFRAME' && node.className &&
+              node.className.toString().indexOf('goog-te-banner') !== -1) {
+            node.style.setProperty('display', 'none', 'important');
+            node.style.setProperty('height', '0', 'important');
+            document.body.style.setProperty('top', '0px', 'important');
+          }
+          var cls = (node.className && typeof node.className === 'string') ? node.className : '';
+          if (node.id === 'goog-gt-tt' ||
+              cls.indexOf('goog-te-banner') !== -1 ||
+              cls.indexOf('VIpgJd') !== -1) {
+            node.style.setProperty('display', 'none', 'important');
+          }
+        });
+
+        if (mutation.type === 'attributes' && mutation.target.tagName === 'BODY') {
+          var t = mutation.target.style.top;
+          if (t && t !== '0px') {
+            mutation.target.style.setProperty('top', '0px', 'important');
+            mutation.target.style.setProperty('margin-top', '0px', 'important');
+          }
+        }
+      });
+    });
+
+    document.addEventListener('DOMContentLoaded', function() {
+      _observer.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['style', 'class']
+      });
+      _hideBanner();
+    });
+
+    function _hideBanner() {
+      document.querySelectorAll('iframe').forEach(function(f) {
+        if (f.className && f.className.toString().indexOf('goog-te-banner') !== -1) {
+          f.style.setProperty('display', 'none', 'important');
+          f.style.setProperty('height', '0', 'important');
+        }
+      });
+      document.body.style.setProperty('top', '0px', 'important');
+      document.body.style.setProperty('margin-top', '0px', 'important');
+    }
+  </script>
+
+  {% block styles %}{% endblock %}
+</head>
+
+<body class="bg-gray-100">
+
+  <!-- HEADER -->
+  <header class="fixed top-0 left-0 w-full z-50">
+    <div class="header-container">
+
+      <div class="logo">
+        <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" fill="none" stroke="currentColor"
+          stroke-width="2">
+          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+          <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+        </svg>
+        <span>HealthGuard360</span>
+      </div>
+
+      <div class="auth-section">
+        <div id="google_translate_element" style="display:none !important;"></div>
+        <button onclick="translateToHindi()" class="lang-btn">🌐 Hindi</button>
+        <button onclick="translateToEnglish()" class="lang-btn">🌐 English</button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- MAIN LAYOUT -->
+ <div class="main-wrapper pt-20">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar p-4">
+      <ul class="space-y-4">
+        <li><a href="/dashboard" class="block p-2 hover:bg-green-100">Dashboard</a></li>
+        <li><a href="/myprofile" class="block p-2 hover:bg-green-100">My Profile</a></li>
+        <li><a href="/remedies" class="block p-2 hover:bg-green-100">Home Remedies</a></li>
+        <li><a href="/dosh" class="block p-2 hover:bg-green-100">Dosha Test</a></li>
+        <li><a href="/diet" class="block p-2 hover:bg-green-100">Food & Diet</a></li>
+        <li><a href="/routine" class="block p-2 hover:bg-green-100">Daily Routine</a></li>
+        <li><a href="/recipes" class="block p-2 hover:bg-green-100">Recipes</a></li>
+        <li><a href="/panchakarma" class="block p-2 hover:bg-green-100">Panchakarma</a></li>
+        <li><a href="/yoga" class="block p-2 hover:bg-green-100">Yoga & Meditation</a></li>
+        <br><br>
+        <li>
+          <a href="{{ url_for('logout') }}" class="bg-green-500 text-white font-bold py-2 px-10 rounded">
+            Logout
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+      {% if session.username %}
+      <section class="bg-gradient-to-r from-green-600 to-green-700 p-6 rounded-lg text-white mb-6 shadow-md">
+        <h2 class="text-2xl text-white font-bold mb-2">Your Ayurvedic Wellness Overview</h2>
+        <p class="text-lg text-white">Here's a snapshot of your health profile and daily activities.</p>
+        <span class="inline-block mt-3 bg-green-500 px-3 py-1 rounded-full text-sm font-semibold">
+          Your Dosha: {{ user.dosha or 'Not Set' }}
+        </span>
+      </section>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </div>
+
+  </div>
+
+  <!-- ===== GOOGLE TRANSLATE SCRIPTS ===== -->
+  <script>
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement(
+        {
+          pageLanguage: 'en',
+          includedLanguages: 'hi,en',
+          autoDisplay: false
+        },
+        'google_translate_element'
+      );
+      setTimeout(_hideBanner, 100);
+      setTimeout(_hideBanner, 500);
+      setTimeout(_hideBanner, 1000);
+    }
+
+    // Wait for Google Translate widget to load, then translate
+    function waitForGoogleTranslate(lang, tries) {
+      tries = tries || 0;
+      if (tries > 20) return; // stop after 20 tries
+      var select = document.querySelector('.goog-te-combo');
+      if (select) {
+        select.value = lang;
+        select.dispatchEvent(new Event('change'));
+        setTimeout(_hideBanner, 300);
+        setTimeout(_hideBanner, 800);
+        setTimeout(_hideBanner, 1500);
+      } else {
+        // Widget not loaded yet, wait 200ms and retry
+        setTimeout(function() {
+          waitForGoogleTranslate(lang, tries + 1);
+        }, 200);
+      }
+    }
+
+    function translateToHindi() {
+      waitForGoogleTranslate('hi');
+    }
+
+    function translateToEnglish() {
+      waitForGoogleTranslate('en');
+    }
+  </script>
+
+  <!-- Google Translate API -->
+  <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  <!-- ====================================== -->
+
+  {% block scripts %}{% endblock %}
+
+</body>
+
+</html>
